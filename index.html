@@ -1,188 +1,171 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jess Lee · 李佳薇留言墙</title>
-    <style>
-        *{margin:0;padding:0;box-sizing:border-box;font-family:微软雅黑,sans-serif;}
-        body{background:#e6f2ff;padding:20px;min-height:100vh;}
-        /* 密码弹窗 */
-        .lock{position:fixed;inset:0;background:#e6f2ff;display:flex;align-items:center;justify-content:center;z-index:999;}
-        .lock-box{background:#fff;padding:40px 30px;border-radius:18px;text-align:center;box-shadow:0 0 20px #ccdff0;}
-        .lock-box h3{color:#2b7cd3;margin-bottom:20px;}
-        .lock-input{width:240px;padding:12px;border:1px solid #cce0f5;border-radius:10px;margin-bottom:15px;outline:none;font-size:16px;}
-        .lock-btn{width:240px;padding:12px;background:#2b7cd3;color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:16px;}
-        .hide{display:none !important;}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jess Lee 留言墙</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:微软雅黑,sans-serif;}
+body{background:#e6f2ff;}
 
-        .title{text-align:center;color:#1a528b;font-size:26px;margin-bottom:30px;font-weight:bold;}
-        .wrap{display:flex;gap:20px;max-width:1400px;margin:0 auto;}
-        /* 左侧竖排导航 */
-        .tabs{display:flex;flex-direction:column;gap:10px;width:200px;flex-shrink:0;}
-        .tab{padding:12px;background:#fff;border-radius:12px;text-align:center;color:#2b7cd3;border:1px solid #b3d8f4;cursor:pointer;transition:0.3s;}
-        .tab.active{background:#2b7cd3;color:#fff;}
-        /* 内容区 */
-        .container{flex:1;}
-        .board{width:100%;height:72vh;background:#fff;border-radius:18px;padding:20px;display:none;flex-direction:column;}
-        .board.active{display:flex;}
+/* 密码页 */
+#pwdPage{position:fixed;left:0;top:0;width:100%;height:100%;background:#e6f2ff;
+display:flex;align-items:center;justify-content:center;z-index:9999;}
+.pwdBox{background:white;padding:30px;border-radius:16px;text-align:center;box-shadow:0 0 20px #ccc;}
+.pwdBox h2{margin-bottom:20px;color:#2b7cd3;}
+#pwdInput{padding:10px 15px;width:220px;border:1px solid #cce0f5;border-radius:8px;font-size:16px;margin-bottom:15px;}
+#pwdBtn{padding:10px 25px;background:#2b7cd3;color:white;border:none;border-radius:8px;font-size:16px;cursor:pointer;}
 
-        .search{width:100%;padding:10px;border:1px solid #cce0f5;border-radius:10px;margin-bottom:15px;outline:none;}
-        .form{display:flex;flex-direction:column;gap:10px;margin-bottom:15px;}
-        .form input,.form textarea{padding:12px;border:1px solid #cce0f5;border-radius:10px;outline:none;}
-        textarea{min-height:80px;resize:none;}
-        button{padding:12px;background:#2b7cd3;color:#fff;border:none;border-radius:10px;cursor:pointer;}
+/* 动画弹窗 */
+#animLayer{position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.6);
+display:flex;align-items:center;justify-content:center;color:white;font-size:20px;
+z-index:999;opacity:0;pointer-events:none;transition:opacity 0.3s;}
+#animLayer.show{opacity:1;pointer-events:auto;}
+.animContent{text-align:center;padding:20px;}
 
-        .msg-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;}
-        .msg-item{background:#f0f7ff;padding:15px;border-radius:12px;border-left:4px solid #2b7cd3;}
-        .name{font-weight:bold;color:#194b8b;margin-bottom:5px;}
-        .time{font-size:12px;color:#888;margin-bottom:5px;}
-        .empty{text-align:center;color:#999;padding:30px;}
-
-        /* 手机适配 */
-        @media (max-width:768px){
-            .wrap{flex-direction:column;}
-            .tabs{width:100%;flex-direction:row;flex-wrap:wrap;}
-        }
-    </style>
+/* 布局 */
+#app{display:flex;height:100vh;}
+.nav{width:220px;background:#2c3e50;color:white;padding:20px;}
+.nav h2{text-align:center;margin-bottom:20px;}
+.navItem{padding:12px 15px;margin-bottom:8px;border-radius:8px;cursor:pointer;}
+.navItem.active{background:#3498db;}
+.content{flex:1;padding:30px;overflow:auto;}
+.panel{background:white;border-radius:12px;padding:20px;margin-bottom:20px;}
+.panel h3{margin-bottom:15px;color:#2c3e50;}
+#msgInput{width:100%;height:100px;padding:10px;border:1px solid #ccc;border-radius:8px;resize:none;}
+#sendBtn{margin-top:10px;padding:8px 16px;background:#3498db;color:white;border:none;border-radius:8px;cursor:pointer;}
+.msgItem{background:#f1f5f9;padding:10px;border-radius:8px;margin-top:10px;}
+#search{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin-bottom:15px;}
+</style>
 </head>
 <body>
 
-<!-- 密码页面 -->
-<div class="lock" id="lock">
-    <div class="lock-box">
-        <h3>请输入访问密码</h3>
-        <input type="password" class="lock-input" id="pwd" placeholder="输入密码">
-        <br>
-        <button class="lock-btn" onclick="checkPwd()">进入留言墙</button>
-    </div>
+<div id="pwdPage">
+  <div class="pwdBox">
+    <h2>请输入密码</h2>
+    <input type="password" id="pwdInput" placeholder="密码">
+    <br>
+    <button id="pwdBtn">进入</button>
+  </div>
 </div>
 
-<!-- 主内容 -->
-<div class="main hide" id="main">
-    <h1 class="title">Jess Lee · 李佳薇留言墙</h1>
-    <div class="wrap">
-        <div class="tabs" id="tabs"></div>
-        <div class="container" id="boxes"></div>
-    </div>
+<div id="animLayer">
+  <div class="animContent" id="animText"></div>
+</div>
+
+<div id="app" style="display:none;">
+  <div class="nav">
+    <h2>留言板块</h2>
+    <div class="navItem active" data-index="0">入坑的理由&一起过的第几个生日</div>
+    <div class="navItem" data-index="1">舞台之外，我爱的李佳薇</div>
+    <div class="navItem" data-index="2">想给李佳薇分享</div>
+    <div class="navItem" data-index="3">写给2026的李佳薇</div>
+    <div class="navItem" data-index="4">写给未来的我们</div>
+  </div>
+
+  <div class="content">
+    <input id="search" placeholder="搜索留言..." oninput="doSearch()">
+    <div id="panelContainer"></div>
+  </div>
 </div>
 
 <script>
-// 你的密码
-const pwdCode = "880601";
-
-// 密码验证
-function checkPwd(){
-    let val = document.getElementById("pwd").value.trim();
-    if(val === pwdCode){
-        document.getElementById("lock").classList.add("hide");
-        document.getElementById("main").classList.remove("hide");
-    }else{
-        alert("密码错误");
-    }
-}
-// 回车登录
-document.getElementById("pwd").onkeydown = e=>{
-    if(e.key === "Enter") checkPwd();
-};
-
-// 6个板块
-const pageList = [
-    {id:"p1",name:"入坑的理由&一起过的第几个生日"},
-    {id:"p2",name:"舞台之外，我爱的李佳薇"},
-    {id:"p3",name:"想给李佳薇分享"},
-    {id:"p4",name:"写给2026的李佳薇"},
-    {id:"p5",name:"写给2030的我们"},
-    {id:"p6",name:"随心留言区"}
+const PWD = "880601";
+let current = 0;
+let data = JSON.parse(localStorage.getItem("msgData")) || [[],[],[],[],[]];
+const titles = [
+  "入坑的理由&一起过的第几个生日",
+  "舞台之外，我爱的李佳薇",
+  "想给李佳薇分享",
+  "写给2026的李佳薇",
+  "写给未来的我们"
+];
+const animTexts = [
+  "因为你，我们相遇，这是最珍贵的陪伴 ✨",
+  "舞台很亮，但你更温柔 🌙",
+  "把生活里的小美好，都悄悄说给你听 💌",
+  "2026，愿你平安喜乐，万事顺心 🎂",
+  "不管多久，我们一直都在 🌟"
 ];
 
-// 渲染导航+面板
-let tabs = document.getElementById("tabs");
-let boxes = document.getElementById("boxes");
+// 密码
+document.getElementById("pwdBtn").onclick = checkPwd;
+document.getElementById("pwdInput").onkeydown = e=>{if(e.key==="Enter")checkPwd();};
+function checkPwd(){
+  if(document.getElementById("pwdInput").value===PWD){
+    document.getElementById("pwdPage").style.display="none";
+    document.getElementById("app").style.display="flex";
+    render();
+  }else{
+    alert("密码错误");
+  }
+}
 
-pageList.forEach((item,idx)=>{
-    // 左侧按钮
-    let tab = document.createElement("div");
-    tab.className = "tab"+(idx===0?" active":"");
-    tab.innerText = item.name;
-    tab.dataset.id = item.id;
-    tabs.appendChild(tab);
+// 动画
+function showAnim(i){
+  const layer = document.getElementById("animLayer");
+  const txt = document.getElementById("animText");
+  txt.innerText = animTexts[i];
+  layer.classList.add("show");
+  setTimeout(()=>{
+    layer.classList.remove("show");
+  },1600);
+}
 
-    // 右侧面板
-    let box = document.createElement("div");
-    box.className = "board"+(idx===0?" active":"");
-    box.dataset.id = item.id;
-    box.innerHTML = `
-        <input class="search" placeholder="搜索昵称/留言内容" oninput="searchMsg('${item.id}',this.value)">
-        <div class="form">
-            <input placeholder="昵称" class="nick">
-            <textarea placeholder="写下留言..." class="text"></textarea>
-            <button onclick="addMsg('${item.id}')">提交留言</button>
-        </div>
-        <div class="msg-list" id="list_${item.id}"></div>
-    `;
-    boxes.appendChild(box);
+// 切换面板
+document.querySelectorAll(".navItem").forEach((el,i)=>{
+  el.onclick=()=>{
+    document.querySelectorAll(".navItem").forEach(x=>x.classList.remove("active"));
+    el.classList.add("active");
+    showAnim(i);
+    setTimeout(()=>{
+      current = i;
+      render();
+    },400);
+  };
 });
 
-// 切换板块
-document.querySelectorAll(".tab").forEach(tab=>{
-    tab.onclick = function(){
-        let id = this.dataset.id;
-        document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
-        document.querySelectorAll(".board").forEach(b=>b.classList.remove("active"));
-        this.classList.add("active");
-        document.querySelector(`.board[data-id="${id}"]`).classList.add("active");
-    }
-});
-
-// 新增留言
-function addMsg(id){
-    let box = document.querySelector(`.board[data-id="${id}"]`);
-    let nick = box.querySelector(".nick").value.trim();
-    let text = box.querySelector(".text").value.trim();
-    if(!nick||!text){
-        alert("昵称和留言不能为空");
-        return;
-    }
-    let time = new Date().toLocaleString();
-    let key = "msg_"+id;
-    let arr = JSON.parse(localStorage.getItem(key)||"[]");
-    arr.unshift({nick,text,time});
-    localStorage.setItem(key,JSON.stringify(arr));
-    box.querySelector(".nick").value = "";
-    box.querySelector(".text").value = "";
-    renderMsg(id,"");
+// 渲染
+function render(){
+  const c = document.getElementById("panelContainer");
+  c.innerHTML = `
+    <div class="panel">
+      <h3>${titles[current]}</h3>
+      <textarea id="msgInput" placeholder="写下你的留言..."></textarea>
+      <button id="sendBtn" onclick="addMsg()">提交留言</button>
+    </div>
+  `;
+  data[current].forEach(m=>{
+    c.innerHTML+=`<div class="msgItem">${m}</div>`;
+  });
 }
 
-// 渲染+搜索
-function renderMsg(id,kw=""){
-    let key = "msg_"+id;
-    let arr = JSON.parse(localStorage.getItem(key)||"[]");
-    if(kw){
-        let w = kw.toLowerCase();
-        arr = arr.filter(v=>v.nick.toLowerCase().includes(w)||v.text.toLowerCase().includes(w));
-    }
-    let html = "";
-    if(arr.length===0){
-        html = '<div class="empty">暂无留言</div>';
-    }else{
-        arr.forEach(v=>{
-            html += `
-                <div class="msg-item">
-                    <div class="name">${v.nick}</div>
-                    <div class="time">${v.time}</div>
-                    <div class="cont">${v.text}</div>
-                </div>
-            `;
-        });
-    }
-    document.getElementById("list_"+id).innerHTML = html;
-}
-function searchMsg(id,val){
-    renderMsg(id,val);
+// 留言
+function addMsg(){
+  const t = document.getElementById("msgInput").value.trim();
+  if(!t)return alert("内容不能为空");
+  data[current].push(t);
+  localStorage.setItem("msgData",JSON.stringify(data));
+  render();
 }
 
-// 初始化
-pageList.forEach(item=>renderMsg(item.id,""));
+// 搜索
+function doSearch(){
+  const kw = document.getElementById("search").value.toLowerCase();
+  const c = document.getElementById("panelContainer");
+  let out = `<div class="panel"><h3>搜索结果</h3></div>`;
+  let found = false;
+  data.forEach((arr,idx)=>{
+    arr.forEach(m=>{
+      if(m.toLowerCase().includes(kw)){
+        found=true;
+        out+=`<div class="msgItem"><b>${titles[idx]}：</b>${m}</div>`;
+      }
+    });
+  });
+  if(!found)out+=`<div class="msgItem">暂无匹配</div>`;
+  c.innerHTML = out;
+}
 </script>
 </body>
 </html>
